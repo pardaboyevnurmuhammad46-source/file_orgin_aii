@@ -5,3 +5,10 @@ __pycache__/
 .env
 *.sqlite3
 *.pdf
+pages/
+#__pycache__/
+
+media/
+data/
+model/
+db.sqlite3

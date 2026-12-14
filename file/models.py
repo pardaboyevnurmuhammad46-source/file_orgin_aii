@@ -1,14 +1,7 @@
-from django.db import models
-from django.conf import settings
 from pathlib import Path
-# Create your models here.
 
-#
-# class Filestatus(models.TextChoices):
-#     Pending = "Pending"
-#     Processing = "Processing"
-#     Done = "Done"
-#     Failed = "Failed"
+from django.conf import settings
+from django.db import models
 
 
 class UpdateFile(models.Model):
@@ -19,7 +12,7 @@ class UpdateFile(models.Model):
         Failed = "Failed"
 
     file = models.FileField(upload_to="uploads/%Y/%m/%d/")
-    orginal_name = models.CharField(max_length=100, blank=True)
+    orginal_name = models.CharField(max_length=255, blank=True)
     status = models.CharField(
         max_length=100,
         choices=Status.choices,
@@ -43,12 +36,11 @@ class UpdateFile(models.Model):
 
     def save(self, *args, **kwargs):
         if self.file and not self.orginal_name:
-            self.orginal_name = Path(self.file.name).name[:256]
+            self.orginal_name = Path(self.file.name).name[:255]
         super().save(*args, **kwargs)
 
     def mark_processed(self):
-        # self.status = UpdateFile.Status.Pending
-        self.status = self.Status.Pending
+        self.status = self.Status.Processing
         self.error_messages = ""
         self.save(update_fields=["status", "error_messages"])
 
@@ -59,12 +51,14 @@ class UpdateFile(models.Model):
         if raw_lines is not None:
             self.raw_lines = raw_lines
         self.error_messages = ""
-        self.save(update_fields=["status", "columns", "rows", "raw_lines", "error_message"])
+        self.save(
+            update_fields=["status", "columns", "rows", "raw_lines", "error_messages"]
+        )
 
     def mark_error(self, message: str):
-        self.status = self.Status.Error
+        self.status = self.Status.Failed
         self.error_messages = message
-        self.save(update_fields=["status", "error_message"])
+        self.save(update_fields=["status", "error_messages"])
 
     def __str__(self):
         return f"{self.orginal_name}"
