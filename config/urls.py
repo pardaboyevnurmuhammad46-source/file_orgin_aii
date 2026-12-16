@@ -17,10 +17,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework_simplejwt.views import TokenRefreshView
-from file.views import CustomTokenObtainPairView
+from file.views import CustomTokenObtainPairView, file_list_view, export_file
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("accounts/", include("allauth.urls")),
+    path("accounts/login/", TemplateView.as_view(template_name="login.html"), name="account_login"),
+    path("files/", file_list_view, name="file_list"),
+    path("files/<int:pk>/export/", export_file, name="export_file_html"),
     path("api/token/", CustomTokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("api/", include("file.urls")),

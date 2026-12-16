@@ -2,4 +2,8 @@ from django.apps import AppConfig
 
 
 class FileConfig(AppConfig):
-    name = 'file'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "file"
+
+    def ready(self):
+        import file.signals

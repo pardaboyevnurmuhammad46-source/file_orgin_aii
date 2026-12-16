@@ -1,0 +1,18 @@
+{% load socialaccount %}
+
+<h2>Kirish</h2>
+
+<form method="post" action="{% url 'account_login' %}">
+    {% csrf_token %}
+    <input type="email" name="login" placeholder="Email">
+    <input type="password" name="password" placeholder="Parol">
+    <button>Kirish</button>
+</form>
+
+<hr>
+
+<a href="{% provider_login_url 'google' %}">Google orqali kirish</a>
+<p>Akkaunt yo'qmi? <a href="{% url 'account_signup' %}">Ro'yxatdan o'tish</a></p>
+
+
+

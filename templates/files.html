@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Hujjatlar - Tartiblash</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f9f9f9; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; }
+        form { margin-bottom: 30px; background: #f1f5f9; padding: 20px; border-radius: 6px; }
+        input[type="file"] { margin-bottom: 10px; }
+        button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #1d4ed8; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        th { background: #f8fafc; }
+        .error { color: #dc2626; margin-bottom: 15px; }
+        .logout { float: right; color: #dc2626; text-decoration: none; font-weight: bold; }
+        a.btn-export { background: #16a34a; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; display: inline-block; }
+        a.btn-export:hover { background: #15803d; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="{% url 'account_logout' %}" class="logout">Chiqish</a>
+    <h2>Hujjatlarni Tartiblash Tizimi</h2>
+    <p>Xush kelibsiz, <b>{{ request.user.email }}</b>!</p>
+
+    {% if error %}
+        <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h3>PDF fayl yuklash</h3>
+        <input type="file" name="file" accept=".pdf" required>
+        <br>
+        <button type="submit">Yuklash va Tartiblash</button>
+    </form>
+
+    <h3>Yuklangan Hujjatlar</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Fayl nomi</th>
+                <th>Holati</th>
+                <th>Sana</th>
+                <th>Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in files %}
+            <tr>
+                <td>{{ f.orginal_name }}</td>
+                <td>
+                    {% if f.status == "Done" %}
+                        <span style="color: green; font-weight: bold;">Tayyor</span>
+                    {% elif f.status == "Failed" %}
+                        <span style="color: red; font-weight: bold;" title="{{ f.error_messages }}">Xatolik</span>
+                    {% else %}
+                        <span style="color: orange; font-weight: bold;">Jarayonda...</span>
+                    {% endif %}
+                </td>
+                <td>{{ f.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if f.status == "Done" %}
+                        <a href="/api/files/{{ f.id }}/export/" class="btn-export">Excelga yuklab olish</a>
+                    {% elif f.status == "Failed" %}
+                        <span>{{ f.error_messages }}</span>
+                    {% else %}
+                        <span>Kutilmoqda...</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center;">Hozircha yuklangan hujjatlar yo'q.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie('csrftoken');
+if (csrftoken) {
+    const input = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (input) {
+        input.value = csrftoken;
+    }
+}
+</script>
+</body>
+</html>
